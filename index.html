@@ -1,757 +1,745 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portfel Inwestycyjny</title>
-    <!-- Konfiguracja PWA -->
-    <link rel="manifest" id="manifest-link">
-    <meta name="theme-color" content="#f3ba2f">
-    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2YzYmEyZiI+PHBhdGggZD0iTTEyIDJMMiAxMmgydjhoMTB2LThoMkwxMiAyeiIvPjwvc3ZnPg==">
-    
+    <title>GoldPulse - Portfel Złota Fizycznego</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            300: '#fcd34d',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                            700: '#b45309',
+                            800: '#92400e',
+                            900: '#78350f',
+                        },
+                        darkbg: '#0c0e12',
+                        cardbg: '#141822',
+                        cardborder: '#232a3b'
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0b0e11;
-            color: white;
-            min-height: 100vh;
-        }
-        .gold-glow {
-            background: linear-gradient(135deg, #f3ba2f 0%, #c99400 100%);
-        }
-        .gold-text {
-            color: #f3ba2f;
-        }
-        .silver-text {
-            color: #e5e7eb;
-        }
-        .card-bg {
-            background-color: #1e2329;
-            border: 1px solid #474d57;
-        }
-        .inner-card {
-            background-color: #2b3139;
-            border: 1px solid #474d57;
-        }
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #1e2329;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #474d57;
-            border-radius: 10px;
-        }
-        .type-btn.active {
-            background-color: #f3ba2f;
-            color: black;
-            border-color: #f3ba2f;
-        }
-        
-        input[type="number"], input[type="text"], textarea {
-            color-scheme: dark;
-        }
-        
-        .sort-header {
-            cursor: pointer;
-            transition: color 0.2s;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #05070a;
             user-select: none;
         }
-        .sort-header:hover {
-            color: white;
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
         }
-        .sort-icon {
-            display: inline-block;
-            margin-left: 4px;
-            font-size: 10px;
-            opacity: 0.5;
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
         }
-        .sort-header.active .sort-icon {
-            opacity: 1;
-            color: #f3ba2f;
-        }
-        #weightUnitToggle {
-            cursor: pointer;
-            transition: transform 0.1s, background-color 0.2s;
-        }
-        #weightUnitToggle:active {
-            transform: scale(0.98);
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
         }
     </style>
 </head>
-<body class="pb-6 md:pb-12">
+<body class="text-slate-100 flex items-center justify-center min-h-screen p-0 sm:p-4">
 
-    <!-- NAGŁÓWEK (NAVBAR) -->
-    <header class="card-bg border-t-0 border-x-0 mb-4 md:mb-8 sticky top-0 z-50 backdrop-blur-md bg-[#1e2329]/90">
-        <div class="max-w-7xl mx-auto px-4 h-auto md:h-24 py-3 md:py-0 flex flex-col md:flex-row items-center justify-between gap-2 md:gap-6">
-            
-            <!-- TYTUŁ I STATUS (PO LEWEJ) -->
-            <div class="flex flex-col items-center md:items-start gap-1 order-1 w-full md:w-auto">
-                <h1 class="text-xl md:text-2xl font-black tracking-tight text-white">Portfel Inwestycyjny</h1>
-                <div class="flex items-center gap-2">
-                    <div id="statusDot" class="h-2 w-2 rounded-full bg-green-500"></div>
-                    <span id="lastUpdate" class="text-[10px] text-[#848e9c]">Inicjalizacja...</span>
-                    <span class="text-[10px] text-[#474d57] mx-0.5">•</span>
-                    <span class="text-[10px] text-[#848e9c] uppercase font-bold tracking-tight">Binance:</span>
-                    <span id="countdown" class="text-[10px] gold-text font-bold font-mono">5s</span>
-                </div>
-            </div>
-
-            <!-- PANEL CENOWY (PO PRAWEJ) -->
-            <div class="flex w-full md:w-auto justify-center order-2 pt-2 mt-2 border-t border-[#474d57] md:border-none md:pt-0 md:mt-0">
-                <!-- Ceny rynkowe (PLN, USD, Gram) -->
-                <div class="grid grid-cols-3 w-full md:flex md:items-center md:gap-8 divide-x divide-[#474d57] md:divide-none">
-                    <!-- Sekcja PLN -->
-                    <div class="text-center md:text-right md:border-r md:border-[#474d57] md:pr-8 flex flex-col justify-center px-1 md:px-0">
-                        <div class="flex flex-col md:flex-row items-center gap-0.5 md:gap-2 justify-center md:justify-end">
-                            <span id="pricePLN" class="text-sm md:text-xl font-bold transition-colors duration-300">---</span>
-                            <span id="changePLN" class="text-[9px] md:text-[10px] font-bold px-1.5 py-0.5 rounded opacity-0">0%</span>
-                        </div>
-                    </div>
-                    <!-- Sekcja USD -->
-                    <div class="text-center md:text-right md:border-r md:border-[#474d57] md:pr-8 flex flex-col justify-center px-1 md:px-0">
-                        <div class="flex flex-col md:flex-row items-center gap-0.5 md:gap-2 justify-center md:justify-end">
-                            <span id="priceUSD" class="text-sm md:text-xl font-bold transition-colors duration-300">---</span>
-                            <span id="changeUSD" class="text-[9px] md:text-[10px] font-bold px-1.5 py-0.5 rounded opacity-0">0%</span>
-                        </div>
-                    </div>
-                    <!-- Sekcja Gram (PLN/g) -->
-                    <div class="text-center md:text-right flex flex-col justify-center px-1 md:px-0">
-                        <div class="flex flex-col md:flex-row items-center gap-0.5 md:gap-2 justify-center md:justify-end">
-                            <span id="priceGramPLN" class="text-sm md:text-xl font-bold gold-text">---</span>
-                            <span class="text-[9px] md:text-xs text-[#848e9c] font-bold">PLN/g</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </header>
-
-    <main class="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-8">
+    <div class="w-full sm:max-w-[440px] h-[100vh] sm:h-[890px] bg-darkbg sm:rounded-[40px] shadow-2xl border-0 sm:border-[8px] border-slate-800 flex flex-col relative overflow-hidden">
         
-        <!-- LEWA KOLUMNA -->
-        <div class="lg:col-span-1 space-y-4 md:space-y-6">
-            
-            <!-- Ręczna cena srebra -->
-            <div class="card-bg rounded-3xl shadow-xl overflow-hidden">
-                <button onclick="toggleSection('silverSection', 'silverIcon')" class="w-full px-4 py-4 md:px-6 md:py-5 flex justify-between items-center cursor-pointer focus:outline-none hover:bg-[#2b3139]/50 transition-colors">
-                    <h3 class="text-sm font-bold text-[#e5e7eb] flex items-center">Kurs Srebra</h3>
-                    <svg id="silverIcon" class="h-4 w-4 text-[#848e9c] transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+        <!-- App Header Bar -->
+        <header class="px-5 py-4 flex justify-between items-center z-20 border-b border-cardborder/50">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shadow-lg shadow-amber-500/10">
+                    <svg class="w-6 h-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 11l3-5h10l3 5v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6z"/>
+                        <line x1="4" y1="11" x2="20" y2="11"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
+                        Portfel Inwestycyjny
+                    </h1>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openAddGoldModal()" class="px-3 py-1.5 bg-gradient-to-r from-amber-500 to-gold-600 hover:from-amber-400 hover:to-gold-500 text-slate-950 font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/20 transition-all">
+                    <i class="fa-solid fa-plus text-xs"></i> Dodaj
                 </button>
-                <div id="silverSection" class="hidden px-4 pb-4 md:px-6 md:pb-6">
-                    <label class="block text-[10px] font-bold text-[#848e9c] uppercase mb-1.5 mt-2">Cena ręczna (PLN/oz)</label>
+            </div>
+        </header>
+
+        <main id="app-viewport" class="flex-1 overflow-y-auto px-5 pb-24 pt-3 space-y-4">
+            
+            <!-- VIEW 1: PORTFOLIO OVERVIEW -->
+            <section id="view-dashboard" class="space-y-4">
+                
+                <!-- Main Portfolio Summary Card -->
+                <div class="p-5 rounded-3xl bg-gradient-to-b from-cardbg via-[#161d2d] to-[#10141e] border border-cardborder shadow-xl relative overflow-hidden">
+                    <div class="absolute -right-8 -top-8 w-36 h-36 bg-amber-500/10 rounded-full blur-2xl pointer-events-none"></div>
+                    
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Szacunkowa Wartość Złota</span>
+                        <div class="flex items-center gap-1.5">
+                            <span id="api-status-badge" class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                Binance PAXG
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-baseline gap-2 my-1">
+                        <h2 id="total-portfolio-val" class="text-3xl font-black tracking-tight text-white transition-all duration-300">
+                            0,00 PLN
+                        </h2>
+                    </div>
+
+                    <!-- Weight and ROI indicators -->
+                    <div class="grid grid-cols-2 gap-2 my-3 p-3 rounded-2xl bg-slate-900/80 border border-slate-800 text-xs">
+                        <!-- Lewa kolumna: Waga i Koszt -->
+                        <div class="space-y-2">
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-medium block">Łączna Waga Złota</span>
+                                <div class="font-bold text-amber-300 text-sm flex items-center gap-1 mt-0.5">
+                                    <i class="fa-solid fa-scale-balanced text-xs text-amber-400"></i>
+                                    <span id="total-weight-g">0,00 g</span>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="text-[10px] text-slate-400 font-medium block">Zainwestowano (Koszt zakupu)</span>
+                                <div class="font-bold text-slate-200 text-sm flex items-center gap-1 mt-0.5">
+                                    <i class="fa-solid fa-wallet text-xs text-slate-400"></i>
+                                    <span id="total-invested-val">0,00 PLN</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Prawa kolumna: Wynik PNL -->
+                        <div>
+                            <span class="text-[10px] text-slate-400 font-medium block">Wynik Inwestycji (Zysk/Strata)</span>
+                            <div class="space-y-1 mt-0.5">
+                                <div id="total-pnl-container" class="font-bold text-emerald-400 text-sm flex items-center gap-1">
+                                    <i id="pnl-icon" class="fa-solid fa-arrow-trend-up text-xs"></i>
+                                    <span id="total-pnl-val">+0,00 PLN</span>
+                                </div>
+                                <div id="total-pnl-percent-container" class="font-bold text-emerald-400/80 text-xs flex items-center gap-1">
+                                    <span id="total-pnl-percent-val">(+0.00%)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Current Spot Gold Live Bar -->
+                    <div class="flex flex-col gap-2 pt-2 border-t border-slate-800/80">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="flex items-center gap-1 text-slate-300">
+                                Spot XAU/PLN: 
+                                <strong id="live-spot-price" class="text-amber-400 font-bold transition-colors duration-300">Pobieranie...</strong>
+                            </span>
+                            <span id="live-usd-spot" class="text-[10px] font-medium text-slate-400 transition-colors duration-300">(0,00 PLN / $0.00 / oz)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5 pt-2">
+                    <div onclick="toggleGoldList()" class="flex justify-between items-center cursor-pointer select-none py-1.5 px-2 rounded-xl bg-slate-900/40 hover:bg-slate-800/60 transition-all border border-cardborder/40 group">
+                        <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2 group-hover:text-amber-400 transition-colors">
+                            <svg class="w-4 h-4 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            Złoto (<span id="items-count">0</span>)
+                        </h3>
+                        <i id="gold-list-toggle-icon" class="fa-solid fa-chevron-down text-xs text-slate-400 group-hover:text-amber-400 transition-transform duration-300"></i>
+                    </div>
+
+                    <!-- Dynamic List Container -->
+                    <div id="gold-items-list" class="space-y-2.5 transition-all duration-300">
+                        <!-- Dynamic items injected here via JavaScript -->
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- VIEW 2: DATA / IMPORT & EXPORT -->
+            <section id="view-data" class="space-y-4 hidden">
+                <!-- Export Card -->
+                <div class="p-5 rounded-3xl bg-cardbg border border-cardborder space-y-3">
                     <div class="flex items-center gap-3">
-                        <input type="number" id="silverPriceInput" step="0.01" oninput="updateSilverPrice()" class="w-full bg-[#2b3139] border border-[#474d57] rounded-xl p-2.5 text-sm focus:outline-none focus:border-[#e5e7eb] transition-colors text-white font-mono">
-                    </div>
-                    <p class="text-[10px] text-[#848e9c] mt-2 font-medium">W przeliczeniu: <span id="silverGramPriceDisplay" class="font-bold text-white font-mono">0.00</span> PLN/g</p>
-                </div>
-            </div>
-
-            <!-- Formularz Dodawania -->
-            <div class="card-bg rounded-3xl shadow-2xl overflow-hidden">
-                <button onclick="toggleSection('addSection', 'addIcon')" class="w-full px-4 py-4 md:px-6 md:py-5 flex justify-between items-center cursor-pointer focus:outline-none hover:bg-[#2b3139]/50 transition-colors">
-                    <h2 id="formTitle" class="text-lg font-bold flex items-center gold-text">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clip-rule="evenodd" />
-                        </svg>
-                        Dodaj zakup
-                    </h2>
-                    <svg id="addIcon" class="h-5 w-5 text-[#f3ba2f] transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-                </button>
-                <div id="addSection" class="hidden px-4 pb-4 md:px-6 md:pb-6 space-y-3 md:space-y-4">
-                    <input type="hidden" id="editId">
-                    
-                    <!-- Wybór Kruszcu -->
-                    <div>
-                        <label class="block text-[11px] font-bold text-[#848e9c] uppercase mb-1.5">Kruszec</label>
-                        <div class="grid grid-cols-2 gap-2 mb-2">
-                            <button type="button" onclick="setMetal('gold')" id="btnMetalGold" class="border border-[#f3ba2f] bg-[#f3ba2f] text-black py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#f3ba2f]/20">Złoto</button>
-                            <button type="button" onclick="setMetal('silver')" id="btnMetalSilver" class="border border-[#474d57] bg-[#2b3139] text-[#848e9c] py-2.5 rounded-xl text-xs font-bold transition-all hover:text-white hover:border-[#e5e7eb]">Srebro</button>
-                        </div>
-                        <input type="hidden" id="itemMetal" value="gold">
-                    </div>
-
-                    <div>
-                        <label class="block text-[11px] font-bold text-[#848e9c] uppercase mb-1.5">Rodzaj produktu</label>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button type="button" onclick="setType('Sztabka')" id="btnSztabka" class="type-btn active border border-[#f3ba2f] bg-[#f3ba2f] text-black py-2.5 rounded-xl text-xs font-bold transition-all">Sztabka</button>
-                            <button type="button" onclick="setType('Moneta')" id="btnMoneta" class="type-btn border border-[#474d57] bg-[#2b3139] text-white py-2.5 rounded-xl text-xs font-bold transition-all">Moneta</button>
-                        </div>
-                        <input type="hidden" id="itemType" value="Sztabka">
-                    </div>
-                    
-                    <div>
-                        <label class="block text-[11px] font-bold text-[#848e9c] uppercase mb-1.5">Nazwa</label>
-                        <input type="text" id="itemName" placeholder="np. Krugerrand 1oz" class="w-full bg-[#2b3139] border border-[#474d57] rounded-xl p-3 text-sm focus:outline-none focus:border-[#f3ba2f] transition-colors">
-                    </div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[11px] font-bold text-[#848e9c] uppercase mb-1.5">Waga (g)</label>
-                            <input type="number" id="itemWeight" step="0.001" placeholder="31.1" class="w-full bg-[#2b3139] border border-[#474d57] rounded-xl p-3 text-sm focus:outline-none focus:border-[#f3ba2f]">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                            <i class="fa-solid fa-file-export text-lg"></i>
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-[#848e9c] uppercase mb-1.5">Koszt (PLN)</label>
-                            <input type="number" id="itemPrice" step="0.01" placeholder="8500" class="w-full bg-[#2b3139] border border-[#474d57] rounded-xl p-3 text-sm focus:outline-none focus:border-[#f3ba2f]">
+                            <h3 class="text-sm font-bold text-slate-100">Eksportuj Portfel</h3>
+                            <p class="text-[11px] text-slate-400">Pobierz kopię zapasową w formacie JSON</p>
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-bold text-[#848e9c] uppercase mb-1.5">Data zakupu</label>
-                        <input type="text" id="itemDateManual" placeholder="DD.MM.RRRR" class="w-full bg-[#2b3139] border border-[#474d57] rounded-xl p-3 text-sm focus:outline-none focus:border-[#f3ba2f]">
-                    </div>
-                    <div class="flex gap-2 pt-2">
-                        <button id="submitBtn" onclick="addToPortfolio()" class="flex-grow gold-glow text-black font-extrabold py-3 rounded-xl hover:opacity-90 transition-opacity shadow-lg shadow-[#f3ba2f]/10">Zapisz</button>
-                        <button id="cancelEditBtn" onclick="resetForm()" class="hidden bg-gray-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-gray-500 transition-colors">Anuluj</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SEKCJA LINKÓW -->
-            <div class="card-bg rounded-3xl overflow-hidden shadow-xl">
-                <button onclick="toggleSection('linksSection', 'linksIcon')" class="w-full px-4 py-4 md:px-6 md:py-5 flex justify-between items-center cursor-pointer focus:outline-none hover:bg-[#2b3139]/50 transition-colors">
-                    <h3 class="text-xs font-extrabold text-[#848e9c] uppercase tracking-[0.1em] flex items-center">
-                        <span class="mr-2">🔗</span> Przydatne linki
-                    </h3>
-                    <svg id="linksIcon" class="h-4 w-4 text-[#848e9c] transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-                </button>
-                <div id="linksSection" class="hidden px-4 pb-4 md:px-6 md:pb-6">
-                    <button onclick="toggleLinkForm()" class="w-full mb-4 border border-[#f3ba2f] text-[#f3ba2f] text-xs font-bold py-2.5 rounded-xl hover:bg-[#f3ba2f]/10 transition-colors flex items-center justify-center gap-1.5">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
-                        Dodaj nowy link
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Zapisz aktualny stan portfela do pliku `.json`, aby móc go otworzyć na innym urządzeniu lub zachować bezpieczną kopię.
+                    </p>
+                    <button onclick="exportDataToJson()" class="w-full py-3 bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs rounded-xl border border-slate-700 transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-download"></i> Pobierz plik JSON
                     </button>
+                </div>
 
-                    <div id="linkForm" class="hidden space-y-3 mb-6 p-4 bg-black/20 rounded-2xl border border-[#474d57]/50">
-                        <input type="text" id="linkTitle" placeholder="Tytuł strony" class="w-full bg-[#2b3139] border border-[#474d57] rounded-lg p-2 text-xs focus:outline-none focus:border-[#f3ba2f]">
-                        <input type="text" id="linkUrl" placeholder="https://..." class="w-full bg-[#2b3139] border border-[#474d57] rounded-lg p-2 text-xs focus:outline-none focus:border-[#f3ba2f]">
-                        <textarea id="linkDesc" placeholder="Krótki opis (opcjonalnie)" class="w-full bg-[#2b3139] border border-[#474d57] rounded-lg p-2 text-xs focus:outline-none focus:border-[#f3ba2f] h-16 resize-none"></textarea>
-                        <div class="flex gap-2">
-                            <button onclick="saveLink()" class="flex-grow gold-glow text-black font-bold py-2 rounded-lg text-xs">Dodaj</button>
-                            <button onclick="toggleLinkForm()" class="px-3 py-2 bg-gray-600 text-white rounded-lg text-xs">Anuluj</button>
+                <!-- Import Card -->
+                <div class="p-5 rounded-3xl bg-cardbg border border-cardborder space-y-3">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400">
+                            <i class="fa-solid fa-file-import text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-100">Importuj Portfel</h3>
+                            <p class="text-[11px] text-slate-400">Wgraj z pliku `.json`</p>
                         </div>
                     </div>
-
-                    <div id="links-list" class="space-y-2 md:space-y-3"></div>
-                </div>
-            </div>
-
-            <!-- KOPIA ZAPASOWA -->
-            <div class="card-bg rounded-3xl overflow-hidden shadow-xl">
-                <button onclick="toggleSection('backupSection', 'backupIcon')" class="w-full px-4 py-4 md:px-6 md:py-5 flex justify-between items-center cursor-pointer focus:outline-none hover:bg-[#2b3139]/50 transition-colors">
-                    <h3 class="text-xs font-extrabold text-[#848e9c] uppercase tracking-wider">Kopia zapasowa</h3>
-                    <svg id="backupIcon" class="h-4 w-4 text-[#848e9c] transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
-                </button>
-                <div id="backupSection" class="hidden px-4 pb-4 md:px-6 md:pb-6">
-                    <div class="grid grid-cols-2 gap-2 mb-2">
-                        <button onclick="exportData()" class="border border-[#474d57] bg-[#2b3139] hover:bg-[#474d57] text-white text-[10px] py-2.5 rounded-xl transition-colors uppercase font-bold flex items-center justify-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                            Eksport
-                        </button>
-                        <button onclick="document.getElementById('importFile').click()" class="border border-[#474d57] bg-[#2b3139] hover:bg-[#474d57] text-white text-[10px] py-2.5 rounded-xl transition-colors uppercase font-bold flex items-center justify-center gap-1.5">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
-                            Import
-                        </button>
-                        <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)">
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Wybierz wcześniej pobrany plik JSON. Aplikacja automatycznie przefiltruje złoto oraz dopasuje format.
+                    </p>
+                    
+                    <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-800 space-y-2">
+                        <label class="flex items-center gap-2 text-xs text-slate-300 font-semibold cursor-pointer">
+                            <input type="checkbox" id="import-overwrite-toggle" class="rounded border-slate-700 text-amber-500 focus:ring-0">
+                            <span>Zastąp obecny portfel nowym plikiem</span>
+                        </label>
                     </div>
-                    <button onclick="clearAllData()" class="w-full border border-[#f6465d]/30 text-[#f6465d] text-[10px] py-2.5 rounded-xl hover:bg-[#f6465d]/10 transition-colors uppercase font-bold">Wyczyść dane portfela</button>
-                </div>
-            </div>
 
-        </div>
+                    <label class="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 cursor-pointer shadow-md shadow-amber-500/20">
+                        <i class="fa-solid fa-upload"></i> Wybierz plik JSON
+                        <input type="file" id="import-file-input" accept=".json" onchange="handleImportFile(event)" class="hidden">
+                    </label>
+                </div>
+            </section>
 
-        <!-- PRAWA KOLUMNA -->
-        <div class="lg:col-span-3 space-y-4 md:space-y-6">
-            
-            <!-- Statystyki Główne (Złoto + Srebro) -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
-                <div id="weightUnitToggle" onclick="toggleWeightUnit()" class="card-bg p-4 md:p-5 rounded-3xl hover:bg-[#2b3139]/70 group">
-                    <div class="flex justify-between items-start mb-1">
-                        <p class="text-[9px] md:text-[10px] text-[#848e9c] uppercase font-bold">Posiadane kruszce</p>
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-[#848e9c] group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                        </svg>
-                    </div>
-                    <div class="flex flex-col gap-0.5">
-                        <p id="goldAmountDisplay" class="text-sm md:text-base font-extrabold gold-text leading-tight">0.00 oz Au</p>
-                        <p id="silverAmountDisplay" class="text-sm md:text-base font-extrabold text-[#e5e7eb] leading-tight">0.00 oz Ag</p>
-                    </div>
-                </div>
-                <div class="card-bg p-4 md:p-5 rounded-3xl flex flex-col justify-center">
-                    <p class="text-[9px] md:text-[10px] text-[#848e9c] uppercase font-bold mb-1">Łączny koszt</p>
-                    <p id="totalSpent" class="text-lg md:text-xl font-extrabold">0.00 PLN</p>
-                </div>
-                <div class="card-bg p-4 md:p-5 rounded-3xl flex flex-col justify-center">
-                    <p class="text-[9px] md:text-[10px] text-[#848e9c] uppercase font-bold mb-1">Wartość rynkowa</p>
-                    <p id="totalValue" class="text-lg md:text-xl font-extrabold">0 PLN</p>
-                </div>
-                <div class="card-bg p-4 md:p-5 rounded-3xl flex flex-col justify-center">
-                    <p class="text-[9px] md:text-[10px] text-[#848e9c] uppercase font-bold mb-1">Wynik całkowity</p>
-                    <div class="flex flex-col gap-0.5">
-                        <div class="flex justify-between items-center">
-                            <span class="text-[9px] md:text-[10px] font-bold gold-text uppercase">Złoto:</span>
-                            <span id="totalProfitGold" class="text-xs md:text-sm font-extrabold leading-tight">0 PLN</span>
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span class="text-[9px] md:text-[10px] font-bold text-[#e5e7eb] uppercase">Srebro:</span>
-                            <span id="totalProfitSilver" class="text-xs md:text-sm font-extrabold leading-tight">0 PLN</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        </main>
 
-            <!-- Globalna wyszukiwarka -->
-            <div class="relative w-full mb-2">
-                <input type="text" id="searchInput" oninput="renderPortfolio()" placeholder="Szukaj w złocie i srebrze..." class="w-full bg-black/30 border border-[#474d57]/50 rounded-xl py-3 pl-10 pr-4 text-sm focus:outline-none focus:border-[#f3ba2f] transition-all text-white placeholder-[#848e9c]">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute left-3 top-3 text-[#848e9c]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                </svg>
-            </div>
+        <nav class="absolute bottom-0 left-0 right-0 h-20 bg-darkbg/95 backdrop-blur-xl border-t border-cardborder px-6 flex justify-around items-center z-30">
+            <button onclick="switchTab('dashboard')" id="nav-dashboard" class="nav-btn flex flex-col items-center gap-1 text-amber-400 font-semibold transition-all">
+                <i class="fa-solid fa-vault text-lg"></i>
+                <span class="text-[10px]">Portfel</span>
+            </button>
+            <button onclick="switchTab('data')" id="nav-data" class="nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300 font-medium transition-all">
+                <i class="fa-solid fa-database text-lg"></i>
+                <span class="text-[10px]">Dane</span>
+            </button>
+        </nav>
 
-            <!-- Tabela Inwestycji: ZŁOTO -->
-            <div class="card-bg rounded-3xl shadow-2xl overflow-hidden flex flex-col">
-                <div class="p-4 md:p-6 border-b border-[#474d57]">
-                    <h2 class="text-base md:text-lg font-bold flex items-center gold-text">
-                        Złoto
-                    </h2>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left min-w-[700px]">
-                        <thead>
-                            <tr class="text-[#848e9c] text-[10px] uppercase border-b border-[#474d57] bg-[#2b3139]/30">
-                                <th class="px-4 md:px-6 py-4 font-bold">Produkt</th>
-                                <th class="px-4 md:px-6 py-4 font-bold sort-header" data-sort="weight" onclick="setSort('weight')">Waga <span class="sort-icon">⇅</span></th>
-                                <th class="px-4 md:px-6 py-4 font-bold sort-header" data-sort="date" onclick="setSort('date')">Data <span class="sort-icon">⇅</span></th>
-                                <th class="px-4 md:px-6 py-4 font-bold text-right sort-header" data-sort="value" onclick="setSort('value')">Wartość <span class="sort-icon">⇅</span></th>
-                                <th class="px-4 md:px-6 py-4 font-bold text-right sort-header" data-sort="profit" onclick="setSort('profit')">Zysk/Strata <span class="sort-icon">⇅</span></th>
-                                <th class="px-4 md:px-6 py-4 text-center">Opcje</th>
-                            </tr>
-                        </thead>
-                        <tbody id="portfolioListGold" class="divide-y divide-[#474d57]/30"></tbody>
-                    </table>
-                </div>
+        <!-- Add/Edit Modal -->
+        <div id="add-gold-modal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center z-50 hidden transition-opacity">
+            <div class="w-full sm:max-w-md bg-cardbg border border-cardborder rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
                 
-                <div id="emptyMessageGold" class="flex-grow flex flex-col items-center justify-center py-12 text-[#848e9c]">
-                    <p class="text-xs">Brak złota w portfelu.</p>
+                <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
+                            <svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 11l3-5h10l3 5v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h3 id="modal-title" class="font-extrabold text-slate-100 text-base">Dodaj Złoto</h3>
+                            <p class="text-[11px] text-slate-400">Wpisz wagę i cenę zakupu w PLN</p>
+                        </div>
+                    </div>
+                    <button onclick="closeAddGoldModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 flex items-center justify-center hover:text-white">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
                 </div>
+
+                <form id="gold-form" onsubmit="handleSaveGoldItem(event)" class="space-y-3.5">
+                    <input type="hidden" id="gold-item-id" value="">
+
+                    <div>
+                        <label class="text-xs font-semibold text-slate-300 mb-1.5 block">Typ waloru</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="input-type" value="moneta" id="type-moneta" class="peer hidden" checked>
+                                <div class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-400 font-semibold text-xs peer-checked:border-amber-500 peer-checked:bg-amber-500/10 peer-checked:text-amber-400 transition-all">
+                                    <i class="fa-solid fa-coins text-sm"></i>
+                                    <span>Moneta</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="input-type" value="sztabka" id="type-sztabka" class="peer hidden">
+                                <div class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-400 font-semibold text-xs peer-checked:border-amber-500 peer-checked:bg-amber-500/10 peer-checked:text-amber-400 transition-all">
+                                    <i class="fa-solid fa-bars text-sm"></i>
+                                    <span>Sztabka</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-semibold text-slate-300 mb-1 block">Nazwa waloru</label>
+                        <input type="text" id="input-name" required placeholder="np. Krugerrand 1 oz, Sztabka 10g..." 
+                               class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div>
+                        <label class="text-xs font-semibold text-slate-300 mb-1 block">Waga (w gramach)</label>
+                        <div class="relative">
+                            <input type="number" id="input-weight" step="0.01" min="0.01" required placeholder="np. 31.1" 
+                                   class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-slate-100 font-bold focus:outline-none focus:border-amber-500">
+                            <span class="absolute right-3.5 top-2.5 text-xs font-bold text-amber-400">g</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="text-xs font-semibold text-slate-300 mb-1 block">Cena zakupu (PLN)</label>
+                            <input type="number" id="input-price" step="1" min="0" required placeholder="np. 10250" 
+                                   class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-100 focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="text-xs font-semibold text-slate-300 mb-1 block">Data zakupu</label>
+                            <input type="date" id="input-date" required 
+                                   class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-xs font-semibold text-slate-100 focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-amber-500 to-gold-600 hover:from-amber-400 hover:to-gold-500 text-slate-950 font-black rounded-2xl shadow-lg shadow-amber-500/20 text-sm transition-all mt-2">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> Zapisz w Skarbcu
+                    </button>
+                </form>
             </div>
-
-            <!-- Tabela Inwestycji: SREBRO -->
-            <div class="card-bg rounded-3xl shadow-2xl overflow-hidden flex flex-col">
-                <div class="p-4 md:p-6 border-b border-[#474d57]">
-                    <h2 class="text-base md:text-lg font-bold flex items-center text-[#e5e7eb]">
-                        Srebro
-                    </h2>
-                </div>
-
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left min-w-[700px]">
-                        <thead>
-                            <tr class="text-[#848e9c] text-[10px] uppercase border-b border-[#474d57] bg-[#2b3139]/30">
-                                <th class="px-4 md:px-6 py-4 font-bold">Produkt</th>
-                                <th class="px-4 md:px-6 py-4 font-bold sort-header" data-sort="weight" onclick="setSort('weight')">Waga <span class="sort-icon">⇅</span></th>
-                                <th class="px-4 md:px-6 py-4 font-bold sort-header" data-sort="date" onclick="setSort('date')">Data <span class="sort-icon">⇅</span></th>
-                                <th class="px-4 md:px-6 py-4 font-bold text-right sort-header" data-sort="value" onclick="setSort('value')">Wartość <span class="sort-icon">⇅</span></th>
-                                <th class="px-4 md:px-6 py-4 font-bold text-right sort-header" data-sort="profit" onclick="setSort('profit')">Zysk/Strata <span class="sort-icon">⇅</span></th>
-                                <th class="px-4 md:px-6 py-4 text-center">Opcje</th>
-                            </tr>
-                        </thead>
-                        <tbody id="portfolioListSilver" class="divide-y divide-[#474d57]/30"></tbody>
-                    </table>
-                </div>
-                
-                <div id="emptyMessageSilver" class="flex-grow flex flex-col items-center justify-center py-12 text-[#848e9c]">
-                    <p class="text-xs">Brak srebra w portfelu.</p>
-                </div>
-            </div>
-
         </div>
-    </main>
 
-    <!-- Modal Message Box -->
-    <div id="messageBox" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] hidden flex items-center justify-center p-4">
-        <div class="bg-[#1e2329] border border-[#474d57] rounded-2xl max-w-sm w-full p-6 shadow-2xl">
-            <h3 id="messageBoxTitle" class="text-lg font-bold text-white mb-2">Potwierdzenie</h3>
-            <p id="messageBoxText" class="text-sm text-[#848e9c] mb-6">Czy na pewno chcesz wykonać tę akcję?</p>
-            <div class="flex justify-end gap-3">
-                <button id="messageBoxCancel" onclick="closeMessageBox()" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-[#2b3139] hover:bg-[#474d57] transition-colors border border-[#474d57]">Anuluj</button>
-                <button id="messageBoxConfirm" class="px-4 py-2 rounded-lg text-sm font-bold text-white bg-[#f6465d] hover:bg-red-600 transition-colors">Wyczyść</button>
-            </div>
+        <!-- NOTIFICATION TOAST -->
+        <div id="toast-notification" class="absolute top-12 left-5 right-5 bg-amber-500 text-slate-950 p-3.5 rounded-2xl font-bold text-xs shadow-2xl flex items-center gap-3 transform -translate-y-24 opacity-0 transition-all duration-300 z-50">
+            <i class="fa-solid fa-circle-check text-base"></i>
+            <span id="toast-message">Złoto dodane pomyślnie!</span>
         </div>
+
     </div>
 
     <script>
-        const pricePLNElement = document.getElementById('pricePLN');
-        const priceUSDElement = document.getElementById('priceUSD');
-        const priceGramPLNElement = document.getElementById('priceGramPLN');
-        const changePLNElement = document.getElementById('changePLN');
-        const changeUSDElement = document.getElementById('changeUSD');
-        const lastUpdateElement = document.getElementById('lastUpdate');
-        const countdownElement = document.getElementById('countdown');
-        const statusDot = document.getElementById('statusDot');
-        
-        const portfolioListGold = document.getElementById('portfolioListGold');
-        const emptyMessageGold = document.getElementById('emptyMessageGold');
-        const portfolioListSilver = document.getElementById('portfolioListSilver');
-        const emptyMessageSilver = document.getElementById('emptyMessageSilver');
+        let currentSpotPricePerGram = 350.00;
+        let currentUsdSpotPerOz = 2650.00;
+        let usdPlnRate = 3.96;
+        let liveTickerInterval = null;
+        let lastFetchedPrice = 0;
+        let isGoldListCollapsed = false;
 
-        const totalProfitGoldElement = document.getElementById('totalProfitGold');
-        const totalProfitSilverElement = document.getElementById('totalProfitSilver');
-        const totalSpentElement = document.getElementById('totalSpent');
-        const totalValueElement = document.getElementById('totalValue');
-        const goldAmountDisplay = document.getElementById('goldAmountDisplay');
-        const silverAmountDisplay = document.getElementById('silverAmountDisplay');
-        const searchInput = document.getElementById('searchInput');
+        // User Physical Gold Vault Data (Loaded from localStorage)
+        let goldVault = JSON.parse(localStorage.getItem('goldVaultData')) || [];
 
-        const editIdInput = document.getElementById('editId');
-        const itemNameInput = document.getElementById('itemName');
-        const itemWeightInput = document.getElementById('itemWeight');
-        const itemPriceInput = document.getElementById('itemPrice');
-        const itemDateManualInput = document.getElementById('itemDateManual');
-        const itemTypeInput = document.getElementById('itemType');
-        const itemMetalInput = document.getElementById('itemMetal');
-        const submitBtn = document.getElementById('submitBtn');
-        const cancelEditBtn = document.getElementById('cancelEditBtn');
-        const formTitle = document.getElementById('formTitle');
-        const messageBox = document.getElementById('messageBox');
-        const messageBoxTitle = document.getElementById('messageBoxTitle');
-        const messageBoxCancel = document.getElementById('messageBoxCancel');
-        const messageBoxConfirmBtn = document.getElementById('messageBoxConfirm');
-        
-        const linkForm = document.getElementById('linkForm');
-        const linkTitleInput = document.getElementById('linkTitle');
-        const linkUrlInput = document.getElementById('linkUrl');
-        const linkDescInput = document.getElementById('linkDesc');
-        const linksListContainer = document.getElementById('links-list');
+        function saveVaultToStorage() {
+            localStorage.setItem('goldVaultData', JSON.stringify(goldVault));
+        }
 
-        function toggleSection(sectionId, iconId) {
-            const section = document.getElementById(sectionId);
-            const icon = document.getElementById(iconId);
-            if (section.classList.contains('hidden')) {
-                section.classList.remove('hidden');
-                icon.style.transform = 'rotate(180deg)';
+        function getSingleBarSvgHtml() {
+            return `<svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 11l3-5h10l3 5v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-6z"/><line x1="4" y1="11" x2="20" y2="11"/></svg>`;
+        }
+
+        function getSingleCoinSvgHtml() {
+            return `<svg class="w-5 h-5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h5"/></svg>`;
+        }
+
+        function toggleGoldList() {
+            const listEl = document.getElementById('gold-items-list');
+            const iconEl = document.getElementById('gold-list-toggle-icon');
+            if (!listEl || !iconEl) return;
+
+            isGoldListCollapsed = !isGoldListCollapsed;
+            if (isGoldListCollapsed) {
+                listEl.classList.add('hidden');
+                iconEl.classList.add('-rotate-90');
             } else {
-                section.classList.add('hidden');
-                icon.style.transform = 'rotate(0deg)';
+                listEl.classList.remove('hidden');
+                iconEl.classList.remove('-rotate-90');
             }
         }
 
-        let messageBoxCallback = null;
-        let currentGramPricePLN = 0; 
-        let countdown = 5;
-        const OZ_TO_GRAMS = 31.1034768;
-        
-        // Srebro state
-        let manualSilverPriceOz = parseFloat(localStorage.getItem('silver_price_oz')) || 120.00;
-        
-        let currentWeightUnit = localStorage.getItem('gold_weight_unit') || 'oz';
-        let sortField = 'id';
-        let sortOrder = 'desc';
-        let portfolio = JSON.parse(localStorage.getItem('gold_portfolio')) || [];
-        let savedLinks = JSON.parse(localStorage.getItem('gold_links')) || [
-            { id: 1, title: 'Binance (XAU/PLN)', url: 'https://www.binance.com', desc: 'Podstawowe źródło danych rynkowych.' }
-        ];
+        window.onload = function() {
+            document.getElementById('input-date').value = new Date().toISOString().split('T')[0];
+            fetchUsdPlnExchangeRate();
+            startLiveTicker();
+            setInterval(fetchUsdPlnExchangeRate, 60000);
+            renderVault();
+        };
 
-        window.addEventListener('DOMContentLoaded', () => {
-            const today = new Date();
-            itemDateManualInput.value = `${String(today.getDate()).padStart(2, '0')}.${String(today.getMonth() + 1).padStart(2, '0')}.${today.getFullYear()}`;
-            
-            // Inicjalizacja ceny srebra
-            document.getElementById('silverPriceInput').value = manualSilverPriceOz.toFixed(2);
-            document.getElementById('silverGramPriceDisplay').innerText = (manualSilverPriceOz / OZ_TO_GRAMS).toFixed(2);
-
-            renderLinks();
-            fetchBinanceData();
-        });
-
-        function updateSilverPrice() {
-            const val = parseFloat(document.getElementById('silverPriceInput').value);
-            if (!isNaN(val) && val > 0) {
-                manualSilverPriceOz = val;
-                localStorage.setItem('silver_price_oz', manualSilverPriceOz);
-                document.getElementById('silverGramPriceDisplay').innerText = (manualSilverPriceOz / OZ_TO_GRAMS).toFixed(2);
-                renderPortfolio();
-            }
-        }
-
-        function toggleWeightUnit() {
-            currentWeightUnit = currentWeightUnit === 'oz' ? 'g' : 'oz';
-            localStorage.setItem('gold_weight_unit', currentWeightUnit);
-            renderPortfolio();
-        }
-
-        function toggleLinkForm() {
-            linkForm.classList.toggle('hidden');
-            if(!linkForm.classList.contains('hidden')) linkTitleInput.focus();
-        }
-
-        function saveLink() {
-            const title = linkTitleInput.value.trim();
-            let url = linkUrlInput.value.trim();
-            const desc = linkDescInput.value.trim();
-            if (!title || !url) return;
-            if (!url.startsWith('http')) url = 'https://' + url;
-            const newLink = { id: Date.now(), title, url, desc };
-            savedLinks.push(newLink);
-            localStorage.setItem('gold_links', JSON.stringify(savedLinks));
-            linkTitleInput.value = ''; linkUrlInput.value = ''; linkDescInput.value = '';
-            toggleLinkForm(); renderLinks();
-        }
-
-        function deleteLink(id) {
-            savedLinks = savedLinks.filter(l => l.id !== id);
-            localStorage.setItem('gold_links', JSON.stringify(savedLinks));
-            renderLinks();
-        }
-
-        function renderLinks() {
-            linksListContainer.innerHTML = savedLinks.map(link => {
-                const faviconUrl = `https://www.google.com/s2/favicons?domain=${link.url}&sz=32`;
-                return `
-                    <div class="group flex justify-between items-start bg-black/10 hover:bg-[#2b3139]/40 p-3 rounded-xl transition-all border border-transparent hover:border-[#474d57]">
-                        <a href="${link.url}" target="_blank" class="flex-grow flex items-center gap-3">
-                            <div class="flex-shrink-0 w-6 h-6 bg-[#2b3139] rounded-md flex items-center justify-center overflow-hidden border border-[#474d57]/30">
-                                <img src="${faviconUrl}" alt="" class="w-4 h-4 object-contain" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iI2FhYSIgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPSJNMTIgMmMyLjIxeiIvPjwvc3ZnPg=='">
-                            </div>
-                            <div>
-                                <span class="text-xs font-bold block text-white group-hover:gold-text transition-colors">${link.title}</span>
-                                ${link.desc ? `<span class="text-[10px] text-[#848e9c] line-clamp-1">${link.desc}</span>` : ''}
-                            </div>
-                        </a>
-                        <button onclick="deleteLink(${link.id})" class="text-[#f6465d] opacity-100 md:opacity-0 md:group-hover:opacity-100 p-2 md:p-1 transition-opacity">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 md:h-3.5 md:w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
-                        </button>
-                    </div>`;
-            }).join('');
-            if (savedLinks.length === 0) linksListContainer.innerHTML = `<p class="text-[10px] text-center text-[#848e9c] py-4 italic">Brak zapisanych linków.</p>`;
-        }
-
-        async function fetchBinanceData() {
-            statusDot.className = 'h-2 w-2 rounded-full bg-yellow-500 animate-pulse';
+        async function fetchUsdPlnExchangeRate() {
             try {
-                const response = await fetch('https://api.binance.com/api/v3/ticker/24hr?symbols=["PAXGUSDT","USDTPLN"]');
-                const data = await response.json();
-                const paxg = data.find(t => t.symbol === "PAXGUSDT");
-                const usdt = data.find(t => t.symbol === "USDTPLN");
-                const priceXAU_USD = parseFloat(paxg.lastPrice);
-                const priceUSD_PLN = parseFloat(usdt.lastPrice);
-                const currentOuncePLN = priceXAU_USD * priceUSD_PLN;
-                currentGramPricePLN = currentOuncePLN / OZ_TO_GRAMS;
-                const diffPct = parseFloat(paxg.priceChangePercent);
-                const isUp = diffPct >= 0;
-                
-                const trendColorClass = isUp ? 'text-[#0ecb81]' : 'text-[#f6465d]';
-
-                // Sekcja PLN
-                pricePLNElement.innerText = currentOuncePLN.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " PLN";
-                pricePLNElement.className = `text-sm md:text-xl font-bold transition-colors duration-300 ${trendColorClass}`;
-                changePLNElement.innerText = `${isUp ? '▲' : '▼'} ${Math.abs(diffPct).toFixed(2)}%`;
-                changePLNElement.style.opacity = '1';
-                changePLNElement.className = `text-[9px] md:text-[10px] font-bold px-1.5 py-0.5 rounded ${isUp ? 'bg-[#0ecb81]/20 text-[#0ecb81]' : 'bg-[#f6465d]/20 text-[#f6465d]'}`;
-
-                // Sekcja USD
-                priceUSDElement.innerText = priceXAU_USD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " USD";
-                priceUSDElement.className = `text-sm md:text-xl font-bold transition-colors duration-300 ${trendColorClass}`;
-                changeUSDElement.innerText = `${isUp ? '▲' : '▼'} ${Math.abs(diffPct).toFixed(2)}%`;
-                changeUSDElement.style.opacity = '1';
-                changeUSDElement.className = `text-[9px] md:text-[10px] font-bold px-1.5 py-0.5 rounded ${isUp ? 'bg-[#0ecb81]/20 text-[#0ecb81]' : 'bg-[#f6465d]/20 text-[#f6465d]'}`;
-
-                // Cena za gram
-                priceGramPLNElement.innerText = currentGramPricePLN.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                
-                renderPortfolio();
-                lastUpdateElement.innerText = `Aktualizacja: ${new Date().toLocaleTimeString()}`;
-                statusDot.className = 'h-2 w-2 rounded-full bg-green-500';
-            } catch (error) {
-                console.error("API Error:", error);
-                statusDot.className = 'h-2 w-2 rounded-full bg-red-500';
-            }
-        }
-
-        function setSort(field) {
-            if (sortField === field) sortOrder = sortOrder === 'asc' ? 'desc' : 'asc';
-            else { sortField = field; sortOrder = 'desc'; }
-            updateSortUI(); renderPortfolio();
-        }
-
-        function updateSortUI() {
-            document.querySelectorAll('.sort-header').forEach(h => {
-                h.classList.remove('active'); 
-                h.querySelector('.sort-icon').innerText = '⇅';
-                if (h.dataset.sort === sortField) {
-                    h.classList.add('active');
-                    h.querySelector('.sort-icon').innerText = sortOrder === 'asc' ? '▲' : '▼';
+                const res = await fetch('https://open.er-api.com/v6/latest/USD');
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.rates && data.rates.PLN) {
+                        usdPlnRate = parseFloat(data.rates.PLN);
+                    }
                 }
-            });
+            } catch (err) {
+                console.warn('Używam domyślnego kursu USD/PLN:', usdPlnRate);
+            }
         }
 
-        function parseDate(d) {
-            const p = d.split('.');
-            return p.length === 3 ? new Date(p[2], p[1]-1, p[0]).getTime() : 0;
+        async function fetchLiveGoldPriceFromBinance() {
+            const apiStatusEl = document.getElementById('api-status-badge');
+            const spotEl = document.getElementById('live-spot-price');
+            const usdSpotEl = document.getElementById('live-usd-spot');
+
+            try {
+                let priceInUsdPerOz = 0;
+                const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT');
+                if (!res.ok) throw new Error('Błąd połączenia z Binance API');
+                const data = await res.json();
+                
+                if (data && data.price) {
+                    priceInUsdPerOz = parseFloat(data.price);
+                }
+
+                if (priceInUsdPerOz > 0) {
+                    currentUsdSpotPerOz = priceInUsdPerOz;
+                    const pricePerGramUsd = priceInUsdPerOz / 31.1034768;
+                    const newSpotPricePerGramPln = pricePerGramUsd * usdPlnRate;
+
+                    lastFetchedPrice = newSpotPricePerGramPln;
+                    currentSpotPricePerGram = newSpotPricePerGramPln;
+
+                    if (apiStatusEl) {
+                        apiStatusEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Binance PAXG`;
+                        apiStatusEl.className = 'inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20';
+                    }
+
+                    if (usdSpotEl) {
+                        const spotPricePerOzPln = newSpotPricePerGramPln * 31.1034768;
+                        usdSpotEl.innerText = `(${formatPLN(spotPricePerOzPln)} / $${priceInUsdPerOz.toFixed(2)} / oz)`;
+                    }
+
+                    renderVault();
+                }
+            } catch (err) {
+                console.warn('Błąd pobierania kursu live:', err);
+                if (apiStatusEl) {
+                    apiStatusEl.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Połączenie...';
+                    apiStatusEl.className = 'inline-flex items-center gap-1 text-[10px] font-bold text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20';
+                }
+            }
         }
 
-        function addToPortfolio() {
-            const metal = itemMetalInput.value;
-            const name = itemNameInput.value || (itemTypeInput.value === 'Sztabka' ? `Sztabka ${metal === 'gold' ? 'złota' : 'srebra'}` : `${metal === 'gold' ? 'Złota' : 'Srebrna'} moneta`);
-            const weight = parseFloat(itemWeightInput.value);
-            const price = parseFloat(itemPriceInput.value);
-            const date = itemDateManualInput.value;
-            
-            if (!weight || !price) return;
-            
-            if (editIdInput.value) {
-                const idx = portfolio.findIndex(i => i.id == editIdInput.value);
-                if (idx !== -1) portfolio[idx] = { ...portfolio[idx], name, weight, buyPriceTotal: price, date, type: itemTypeInput.value, metal };
+        function startLiveTicker() {
+            if (liveTickerInterval) clearInterval(liveTickerInterval);
+            fetchLiveGoldPriceFromBinance();
+            liveTickerInterval = setInterval(fetchLiveGoldPriceFromBinance, 3000);
+        }
+
+        function formatPLN(amount) {
+            return amount.toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' PLN';
+        }
+
+        function renderVault() {
+            const container = document.getElementById('gold-items-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            let totalWeightGrams = 0;
+            let totalPurchaseCostPLN = 0;
+            let totalCurrentValPLN = 0;
+
+            const itemsCountEl = document.getElementById('items-count');
+            if (itemsCountEl) itemsCountEl.innerText = goldVault.length;
+
+            if (goldVault.length === 0) {
+                container.innerHTML = `
+                    <div class="p-8 text-center bg-cardbg rounded-3xl border border-cardborder space-y-2">
+                        <i class="fa-solid fa-box-open text-3xl text-slate-600"></i>
+                        <p class="text-xs text-slate-500">Kliknij 'Dodaj' wyżej, aby wpisać pierwszą pozycję złota.</p>
+                    </div>
+                `;
             } else {
-                portfolio.push({ id: Date.now(), name, weight, buyPriceTotal: price, date, type: itemTypeInput.value, metal });
+                goldVault.forEach((item) => {
+                    totalWeightGrams += item.weightGrams;
+                    totalPurchaseCostPLN += item.purchasePricePLN;
+
+                    let itemCurrentValue = item.weightGrams * currentSpotPricePerGram;
+                    totalCurrentValPLN += itemCurrentValue;
+
+                    let pnlPLN = itemCurrentValue - item.purchasePricePLN;
+                    let pnlPercent = item.purchasePricePLN > 0 ? (pnlPLN / item.purchasePricePLN) * 100 : 0;
+                    let isProfitable = pnlPLN >= 0;
+
+                    let itemType = item.type || (item.name.toLowerCase().includes('sztabka') ? 'sztabka' : 'moneta');
+                    let iconSvgHtml = itemType === 'sztabka' ? getSingleBarSvgHtml() : getSingleCoinSvgHtml();
+
+                    container.innerHTML += `
+                        <div class="p-4 rounded-2xl bg-cardbg border border-cardborder hover:border-amber-500/30 transition-all space-y-3">
+                            <div class="flex items-start justify-between">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-lg">
+                                        ${iconSvgHtml}
+                                    </div>
+                                    <div>
+                                        <h4 class="font-extrabold text-slate-100 text-sm">${item.name}</h4>
+                                        <p class="text-[11px] text-slate-400 font-medium">
+                                            Waga: <strong class="text-amber-300 font-bold">${item.weightGrams.toFixed(2)} g</strong>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <button onclick="duplicateGoldItem('${item.id}')" title="Kopiuj" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-amber-400 flex items-center justify-center text-xs transition-colors">
+                                        <i class="fa-solid fa-copy"></i>
+                                    </button>
+                                    <button onclick="editGoldItem('${item.id}')" title="Edytuj" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-xs transition-colors">
+                                        <i class="fa-solid fa-pen-to-square"></i>
+                                    </button>
+                                    <button onclick="deleteGoldItem('${item.id}')" title="Usuń" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-red-950 text-slate-400 hover:text-red-400 flex items-center justify-center text-xs transition-colors">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 p-2.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs">
+                                <div>
+                                    <span class="text-[10px] text-slate-500 block">Koszt zakupu (${item.purchaseDate})</span>
+                                    <span class="font-bold text-slate-300">${formatPLN(item.purchasePricePLN)}</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-[10px] text-slate-500 block">Wartość rynkowa</span>
+                                    <span class="font-bold text-amber-300">${formatPLN(itemCurrentValue)}</span>
+                                </div>
+                            </div>
+
+                            <div class="flex justify-between items-center text-xs pt-1 border-t border-slate-800/60">
+                                <span class="text-[11px] text-slate-400 font-medium">Wynik pozycji:</span>
+                                <div class="flex items-center gap-1 font-extrabold ${isProfitable ? 'text-emerald-400' : 'text-red-400'}">
+                                    <i class="fa-solid fa-arrow-trend-${isProfitable ? 'up' : 'down'} text-[11px]"></i>
+                                    <span>${isProfitable ? '+' : ''}${formatPLN(pnlPLN)}</span>
+                                    <span class="text-[11px] font-bold">(${isProfitable ? '+' : ''}${pnlPercent.toFixed(2)}%)</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
             }
-            
-            localStorage.setItem('gold_portfolio', JSON.stringify(portfolio));
-            renderPortfolio(); resetForm();
-        }
 
-        function deleteItem(id) {
-            portfolio = portfolio.filter(i => i.id !== id);
-            localStorage.setItem('gold_portfolio', JSON.stringify(portfolio));
-            renderPortfolio();
-        }
+            let totalPnlPLN = totalCurrentValPLN - totalPurchaseCostPLN;
+            let totalPnlPercent = totalPurchaseCostPLN > 0 ? (totalPnlPLN / totalPurchaseCostPLN) * 100 : 0;
+            let isTotalProfitable = totalPnlPLN >= 0;
 
-        function duplicateItem(id) {
-            const item = portfolio.find(i => i.id === id);
-            if (item) {
-                portfolio.push({ ...item, id: Date.now() });
-                localStorage.setItem('gold_portfolio', JSON.stringify(portfolio));
-                renderPortfolio();
+            document.getElementById('total-portfolio-val').innerText = formatPLN(totalCurrentValPLN);
+            document.getElementById('total-weight-g').innerText = `${totalWeightGrams.toFixed(2)} g`;
+            document.getElementById('total-invested-val').innerText = formatPLN(totalPurchaseCostPLN);
+
+            const pnlContainer = document.getElementById('total-pnl-container');
+            const pnlPercentContainer = document.getElementById('total-pnl-percent-container');
+            const pnlIcon = document.getElementById('pnl-icon');
+            const pnlVal = document.getElementById('total-pnl-val');
+            const pnlPercentVal = document.getElementById('total-pnl-percent-val');
+
+            pnlVal.innerText = `${isTotalProfitable && totalPurchaseCostPLN > 0 ? '+' : ''}${formatPLN(totalPnlPLN)}`;
+            pnlPercentVal.innerText = `(${isTotalProfitable && totalPurchaseCostPLN > 0 ? '+' : ''}${totalPnlPercent.toFixed(2)}%)`;
+
+            if (isTotalProfitable) {
+                pnlContainer.className = 'font-bold text-emerald-400 text-sm flex items-center gap-1';
+                pnlPercentContainer.className = 'font-bold text-emerald-400/80 text-xs flex items-center gap-1';
+                pnlIcon.className = 'fa-solid fa-arrow-trend-up text-xs';
+            } else {
+                pnlContainer.className = 'font-bold text-red-400 text-sm flex items-center gap-1';
+                pnlPercentContainer.className = 'font-bold text-red-400/80 text-xs flex items-center gap-1';
+                pnlIcon.className = 'fa-solid fa-arrow-trend-down text-xs';
             }
+
+            document.getElementById('live-spot-price').innerText = `${currentSpotPricePerGram.toFixed(2)} PLN / g`;
         }
 
-        function startEdit(id) {
-            const item = portfolio.find(i => i.id === id);
+        function openAddGoldModal() {
+            document.getElementById('modal-title').innerText = 'Dodaj Złoto';
+            document.getElementById('gold-item-id').value = '';
+            document.getElementById('gold-form').reset();
+            document.getElementById('type-moneta').checked = true;
+            document.getElementById('input-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('add-gold-modal').classList.remove('hidden');
+        }
+
+        function closeAddGoldModal() {
+            document.getElementById('add-gold-modal').classList.add('hidden');
+        }
+
+        function handleSaveGoldItem(event) {
+            event.preventDefault();
+
+            let itemId = document.getElementById('gold-item-id').value;
+            let type = document.querySelector('input[name="input-type"]:checked')?.value || 'moneta';
+            let name = document.getElementById('input-name').value;
+            let weightInput = parseFloat(document.getElementById('input-weight').value);
+            let price = parseFloat(document.getElementById('input-price').value);
+            let date = document.getElementById('input-date').value;
+
+            if (itemId) {
+                let existingIndex = goldVault.findIndex(i => i.id === itemId);
+                if (existingIndex !== -1) {
+                    goldVault[existingIndex] = {
+                        id: itemId,
+                        type,
+                        name,
+                        weightGrams: weightInput,
+                        purchasePricePLN: price,
+                        purchaseDate: date
+                    };
+                    showToast('Zaktualizowano pozycję!');
+                }
+            } else {
+                let newItem = {
+                    id: 'gold-' + Date.now(),
+                    type,
+                    name,
+                    weightGrams: weightInput,
+                    purchasePricePLN: price,
+                    purchaseDate: date
+                };
+                goldVault.unshift(newItem);
+                showToast('Dodano złoto do Skarbca!');
+            }
+
+            closeAddGoldModal();
+            renderVault();
+            saveVaultToStorage();
+        }
+
+        function editGoldItem(id) {
+            let item = goldVault.find(i => i.id === id);
             if (!item) return;
-            editIdInput.value = item.id; 
-            itemNameInput.value = item.name; 
-            itemWeightInput.value = item.weight;
-            itemPriceInput.value = item.buyPriceTotal; 
-            itemDateManualInput.value = item.date; 
-            
-            setMetal(item.metal || 'gold');
-            setType(item.type);
-            
-            const addSection = document.getElementById('addSection');
-            const addIcon = document.getElementById('addIcon');
-            if (addSection.classList.contains('hidden')) {
-                addSection.classList.remove('hidden');
-                addIcon.style.transform = 'rotate(180deg)';
-            }
 
-            formTitle.innerText = "Edytuj wpis"; 
-            submitBtn.innerText = "Zapisz zmiany";
-            cancelEditBtn.classList.remove('hidden'); 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function resetForm() {
-            editIdInput.value = ''; itemNameInput.value = ''; itemWeightInput.value = ''; itemPriceInput.value = '';
-            setMetal('gold');
-            setType('Sztabka');
-            formTitle.innerText = "Dodaj zakup"; submitBtn.innerText = "Zapisz";
-            cancelEditBtn.classList.add('hidden');
-        }
-
-        function setType(t) {
-            itemTypeInput.value = t;
-            const btnSztabka = document.getElementById('btnSztabka');
-            const btnMoneta = document.getElementById('btnMoneta');
+            openAddGoldModal();
+            document.getElementById('modal-title').innerText = 'Edytuj Pozycję';
+            document.getElementById('gold-item-id').value = item.id;
             
-            const isGold = itemMetalInput.value === 'gold';
-            const accentColor = isGold ? '#f3ba2f' : '#e5e7eb';
-            const textColor = isGold ? 'black' : 'black';
-
-            btnSztabka.className = `type-btn border py-2.5 rounded-xl text-xs font-bold transition-all ${t === 'Sztabka' ? `active bg-[${accentColor}] border-[${accentColor}] text-[${textColor}]` : 'border-[#474d57] bg-[#2b3139] text-white'}`;
-            btnMoneta.className = `type-btn border py-2.5 rounded-xl text-xs font-bold transition-all ${t === 'Moneta' ? `active bg-[${accentColor}] border-[${accentColor}] text-[${textColor}]` : 'border-[#474d57] bg-[#2b3139] text-white'}`;
-            
-            // Fix dynamically injected colors
-            if (t === 'Sztabka') {
-                btnSztabka.style.backgroundColor = accentColor; btnSztabka.style.borderColor = accentColor; btnSztabka.style.color = textColor;
-                btnMoneta.style = '';
+            if (item.type === 'sztabka') {
+                document.getElementById('type-sztabka').checked = true;
             } else {
-                btnMoneta.style.backgroundColor = accentColor; btnMoneta.style.borderColor = accentColor; btnMoneta.style.color = textColor;
-                btnSztabka.style = '';
+                document.getElementById('type-moneta').checked = true;
             }
+
+            document.getElementById('input-name').value = item.name;
+            document.getElementById('input-weight').value = item.weightGrams;
+            document.getElementById('input-price').value = item.purchasePricePLN;
+            document.getElementById('input-date').value = item.purchaseDate;
         }
 
-        function setMetal(m) {
-            itemMetalInput.value = m;
-            const g = document.getElementById('btnMetalGold');
-            const s = document.getElementById('btnMetalSilver');
-            
-            if(m === 'gold') {
-                g.className = "border border-[#f3ba2f] bg-[#f3ba2f] text-black py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#f3ba2f]/20";
-                s.className = "border border-[#474d57] bg-[#2b3139] text-[#848e9c] py-2.5 rounded-xl text-xs font-bold transition-all hover:text-white hover:border-[#e5e7eb]";
-            } else {
-                s.className = "border border-[#e5e7eb] bg-[#e5e7eb] text-black py-2.5 rounded-xl text-xs font-bold transition-all shadow-lg shadow-[#e5e7eb]/20";
-                g.className = "border border-[#474d57] bg-[#2b3139] text-[#848e9c] py-2.5 rounded-xl text-xs font-bold transition-all hover:text-white hover:border-[#f3ba2f]";
-            }
-            setType(itemTypeInput.value); // odśwież kolory przycisku typu
+        function deleteGoldItem(id) {
+            goldVault = goldVault.filter(i => i.id !== id);
+            renderVault();
+            saveVaultToStorage();
+            showToast('Usunięto pozycję z portfela.');
         }
 
-        function showMessageBox(message, onConfirm, isInfo = false) {
-            document.getElementById('messageBoxText').innerText = message;
-            messageBoxCallback = onConfirm; 
-            
-            if (isInfo) {
-                messageBoxTitle.innerText = "Informacja";
-                messageBoxCancel.classList.add('hidden');
-                messageBoxConfirmBtn.innerText = "OK";
-                messageBoxConfirmBtn.className = "px-4 py-2 rounded-lg text-sm font-bold text-black bg-[#f3ba2f] hover:opacity-90 transition-colors";
-            } else {
-                messageBoxTitle.innerText = "Potwierdzenie";
-                messageBoxCancel.classList.remove('hidden');
-                messageBoxConfirmBtn.innerText = "Wyczyść";
-                messageBoxConfirmBtn.className = "px-4 py-2 rounded-lg text-sm font-bold text-white bg-[#f6465d] hover:bg-red-600 transition-colors";
-            }
-            
-            messageBox.classList.remove('hidden');
-        }
+        function duplicateGoldItem(id) {
+            let item = goldVault.find(i => i.id === id);
+            if (!item) return;
 
-        function closeMessageBox() { messageBox.classList.add('hidden'); messageBoxCallback = null; }
-
-        document.getElementById('messageBoxConfirm').addEventListener('click', () => {
-            if (messageBoxCallback) messageBoxCallback(); 
-            closeMessageBox();
-        });
-
-        function clearAllData() {
-            showMessageBox('Czy na pewno chcesz usunąć wszystkie dane portfela?', () => {
-                portfolio = []; localStorage.removeItem('gold_portfolio'); renderPortfolio();
-            });
-        }
-
-        function exportData() {
-            const dataToExport = {
-                portfolio: portfolio,
-                links: savedLinks,
-                weightUnit: currentWeightUnit,
-                silverPriceOz: manualSilverPriceOz
+            let newItem = {
+                id: 'gold-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                type: item.type || 'moneta',
+                name: item.name, 
+                weightGrams: item.weightGrams,
+                purchasePricePLN: item.purchasePricePLN,
+                purchaseDate: new Date().toISOString().split('T')[0]
             };
-            const dataStr = JSON.stringify(dataToExport, null, 2);
-            const blob = new Blob([dataStr], { type: "application/json" });
+
+            let originalIndex = goldVault.findIndex(i => i.id === id);
+            if (originalIndex !== -1) {
+                goldVault.splice(originalIndex + 1, 0, newItem);
+            } else {
+                goldVault.unshift(newItem);
+            }
+
+            renderVault();
+            saveVaultToStorage();
+            showToast('Skopiowano pozycję!');
+        }
+
+        function switchTab(tabId) {
+            ['dashboard', 'data'].forEach(id => {
+                const viewEl = document.getElementById(`view-${id}`);
+                const navEl = document.getElementById(`nav-${id}`);
+                if (viewEl) viewEl.classList.add('hidden');
+                if (navEl) navEl.className = 'nav-btn flex flex-col items-center gap-1 text-slate-500 hover:text-slate-300 font-medium transition-all';
+            });
+
+            const activeView = document.getElementById(`view-${tabId}`);
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeView) activeView.classList.remove('hidden');
+            if (activeNav) activeNav.className = 'nav-btn flex flex-col items-center gap-1 text-amber-400 font-semibold transition-all';
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').innerText = msg;
+            toast.className = 'absolute top-12 left-5 right-5 bg-amber-500 text-slate-950 p-3.5 rounded-2xl font-bold text-xs shadow-2xl flex items-center gap-3 transform translate-y-0 opacity-100 transition-all duration-300 z-50';
+
+            setTimeout(() => {
+                toast.className = toast.className.replace('translate-y-0 opacity-100', '-translate-y-24 opacity-0');
+            }, 2500);
+        }
+
+        function exportDataToJson() {
+            const dataToExport = {
+                exportDate: new Date().toISOString(),
+                portfolio: goldVault
+            };
+            const jsonStr = JSON.stringify(dataToExport, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
             
-            const a = document.createElement('a');
-            a.href = url;
-            const date = new Date().toISOString().split('T')[0];
-            a.download = `portfel_backup_${date}.json`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `goldpulse_portfel_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
             URL.revokeObjectURL(url);
+            
+            showToast('Pobrano plik portfela JSON!');
         }
 
-        function importData(event) {
+        function parseLegacyDate(dateStr) {
+            if (!dateStr) return new Date().toISOString().split('T')[0];
+            if (dateStr.includes('.')) {
+                const parts = dateStr.split('.');
+                if (parts.length === 3) {
+                    return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+                }
+            }
+            return dateStr;
+        }
+
+        function normalizeImportedItems(rawItems) {
+            return rawItems
+                .filter(item => {
+                    if (item.metal && item.metal.toLowerCase() !== 'gold') {
+                        return false;
+                    }
+                    return true;
+                })
+                .map(item => {
+                    const rawType = (item.type || '').toLowerCase();
+                    const itemType = rawType.includes('sztabka') ? 'sztabka' : 'moneta';
+                    
+                    return {
+                        id: 'gold-' + (item.id || Date.now() + Math.random()),
+                        type: itemType,
+                        name: item.name || 'Złoto',
+                        weightGrams: parseFloat(item.weightGrams || item.weight || 0),
+                        purchasePricePLN: parseFloat(item.purchasePricePLN || item.buyPriceTotal || 0),
+                        purchaseDate: parseLegacyDate(item.purchaseDate || item.date)
+                    };
+                });
+        }
+
+        function handleImportFile(event) {
             const file = event.target.files[0];
             if (!file) return;
 
@@ -759,203 +747,42 @@
             reader.onload = function(e) {
                 try {
                     const importedData = JSON.parse(e.target.result);
-                    if (importedData && importedData.portfolio) {
-                        portfolio = importedData.portfolio;
-                        localStorage.setItem('gold_portfolio', JSON.stringify(portfolio));
-                        
-                        if (importedData.links) {
-                            savedLinks = importedData.links;
-                            localStorage.setItem('gold_links', JSON.stringify(savedLinks));
-                        }
-                        
-                        if (importedData.weightUnit) {
-                            currentWeightUnit = importedData.weightUnit;
-                            localStorage.setItem('gold_weight_unit', currentWeightUnit);
-                        }
-                        
-                        if (importedData.silverPriceOz) {
-                            manualSilverPriceOz = importedData.silverPriceOz;
-                            localStorage.setItem('silver_price_oz', manualSilverPriceOz);
-                            document.getElementById('silverPriceInput').value = manualSilverPriceOz.toFixed(2);
-                        }
+                    let rawList = [];
 
-                        renderPortfolio();
-                        renderLinks();
-                        showMessageBox('Dane zostały pomyślnie zaimportowane!', null, true);
+                    if (Array.isArray(importedData)) {
+                        rawList = importedData;
+                    } else if (importedData && Array.isArray(importedData.portfolio)) {
+                        rawList = importedData.portfolio;
                     } else {
-                        showMessageBox('Nieprawidłowy format pliku z kopią zapasową.', null, true);
+                        throw new Error("Nieznany format pliku JSON.");
                     }
-                } catch (error) {
-                    showMessageBox('Wystąpił błąd podczas odczytu pliku.', null, true);
+
+                    const normalizedGoldItems = normalizeImportedItems(rawList);
+
+                    if (normalizedGoldItems.length === 0) {
+                        showToast('Nie znaleziono pozycji ze złotem w pliku.');
+                        return;
+                    }
+
+                    const isOverwrite = document.getElementById('import-overwrite-toggle')?.checked;
+
+                    if (isOverwrite) {
+                        goldVault = normalizedGoldItems;
+                        showToast(`Zaimportowano ${normalizedGoldItems.length} pozycji złota!`);
+                    } else {
+                        goldVault = [...goldVault, ...normalizedGoldItems];
+                        showToast(`Dodano ${normalizedGoldItems.length} pozycji do obecnego portfela!`);
+                    }
+
+                    renderVault();
+                    saveVaultToStorage();
+                    switchTab('dashboard');
+                } catch (err) {
+                    showToast('Błąd odczytu pliku JSON!');
                 }
-                event.target.value = ''; 
             };
             reader.readAsText(file);
-        }
-
-        function renderTableRows(items, container, emptyMessage, pricePerGram, isGold) {
-            container.innerHTML = '';
-            if (items.length === 0) {
-                emptyMessage.classList.remove('hidden');
-                return;
-            }
-            emptyMessage.classList.add('hidden');
-            
-            const colorClass = isGold ? 'bg-[#f3ba2f]' : 'bg-[#e5e7eb]';
-            const hoverColor = isGold ? 'text-[#f3ba2f]' : 'text-[#e5e7eb]';
-
-            items.forEach(item => {
-                const curVal = pricePerGram * item.weight;
-                const profit = curVal - item.buyPriceTotal;
-                const profitPct = (profit / item.buyPriceTotal) * 100;
-                const row = document.createElement('tr');
-                row.className = "group hover:bg-[#2b3139]/50 transition-colors text-xs";
-                
-                const shapeClass = item.type === 'Sztabka' ? 'w-1.5 h-3 rounded-[2px]' : 'w-2.5 h-2.5 rounded-full';
-
-                row.innerHTML = `
-                    <td class="px-4 md:px-6 py-4">
-                        <div class="flex items-center">
-                            <div class="${shapeClass} ${colorClass} mr-2 flex-shrink-0"></div>
-                            <div>
-                                <span class="block font-bold text-white">${item.name}</span>
-                                <span class="text-[9px] text-[#848e9c] uppercase font-bold tracking-wider">${item.type}</span>
-                            </div>
-                        </div>
-                    </td>
-                    <td class="px-4 md:px-6 py-4 text-white font-medium">${item.weight}g</td>
-                    <td class="px-4 md:px-6 py-4 text-[#848e9c]">${item.date}</td>
-                    <td class="px-4 md:px-6 py-4 text-right text-white font-semibold">${curVal.toLocaleString('pl-PL', { minimumFractionDigits: 2 })} PLN</td>
-                    <td class="px-4 md:px-6 py-4 text-right">
-                        <span class="font-bold ${profit >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}">${profit >= 0 ? '+' : ''}${profit.toLocaleString('pl-PL', { minimumFractionDigits: 2 })}</span>
-                        <span class="block text-[10px] ${profit >= 0 ? 'text-[#0ecb81]' : 'text-[#f6465d]'}">${profit >= 0 ? '+' : ''}${profitPct.toFixed(2)}%</span>
-                    </td>
-                    <td class="px-4 md:px-6 py-4">
-                        <div class="flex justify-center gap-2 md:gap-1 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 transition-opacity">
-                            <button onclick="duplicateItem(${item.id})" class="p-2 md:p-1 hover:${hoverColor}"><svg class="w-5 h-5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2" /></svg></button>
-                            <button onclick="startEdit(${item.id})" class="p-2 md:p-1 hover:${hoverColor}"><svg class="w-5 h-5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg></button>
-                            <button onclick="deleteItem(${item.id})" class="p-2 md:p-1 hover:text-[#f6465d]"><svg class="w-5 h-5 md:w-4 md:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" /></svg></button>
-                        </div>
-                    </td>`;
-                container.appendChild(row);
-            });
-        }
-
-        function renderPortfolio() {
-            const query = searchInput.value.toLowerCase().trim();
-            const filtered = portfolio.filter(item => item.name.toLowerCase().includes(query) || item.type.toLowerCase().includes(query));
-            
-            const silverGramPricePLN = manualSilverPriceOz / OZ_TO_GRAMS;
-
-            const sorted = [...filtered].sort((a, b) => {
-                const getPrice = (item) => (item.metal || 'gold') === 'gold' ? currentGramPricePLN : silverGramPricePLN;
-
-                let vA, vB;
-                if (sortField === 'weight') { vA = a.weight; vB = b.weight; }
-                else if (sortField === 'date') { vA = parseDate(a.date); vB = parseDate(b.date); }
-                else if (sortField === 'price') { vA = a.buyPriceTotal; vB = b.buyPriceTotal; }
-                else if (sortField === 'value') { vA = a.weight * getPrice(a); vB = b.weight * getPrice(b); }
-                else if (sortField === 'profit') { vA = (a.weight * getPrice(a)) - a.buyPriceTotal; vB = (b.weight * getPrice(b)) - b.buyPriceTotal; }
-                else { vA = a.id; vB = b.id; }
-                return sortOrder === 'asc' ? vA - vB : vB - vA;
-            });
-
-            const goldItems = sorted.filter(i => (i.metal || 'gold') === 'gold');
-            const silverItems = sorted.filter(i => i.metal === 'silver');
-
-            renderTableRows(goldItems, portfolioListGold, emptyMessageGold, currentGramPricePLN, true);
-            renderTableRows(silverItems, portfolioListSilver, emptyMessageSilver, silverGramPricePLN, false);
-
-            let totalSpent = 0, totalVal = 0, goldWeight = 0, silverWeight = 0;
-            let goldSpent = 0, goldVal = 0, silverSpent = 0, silverVal = 0;
-            portfolio.forEach(item => {
-                const isGold = (item.metal || 'gold') === 'gold';
-                const price = isGold ? currentGramPricePLN : silverGramPricePLN;
-                const itemVal = item.weight * price;
-                
-                totalSpent += item.buyPriceTotal;
-                totalVal += itemVal;
-                
-                if (isGold) {
-                    goldWeight += item.weight;
-                    goldSpent += item.buyPriceTotal;
-                    goldVal += itemVal;
-                } else {
-                    silverWeight += item.weight;
-                    silverSpent += item.buyPriceTotal;
-                    silverVal += itemVal;
-                }
-            });
-            updateStats(totalSpent, totalVal, goldWeight, silverWeight, goldSpent, goldVal, silverSpent, silverVal);
-        }
-
-        function updateStats(spent, val, goldW, silverW, goldSpent, goldVal, silverSpent, silverVal) {
-            totalSpentElement.innerText = `${spent.toLocaleString('pl-PL')} PLN`;
-            totalValueElement.innerText = `${Math.round(val).toLocaleString('pl-PL')} PLN`;
-            
-            const goldProfit = goldVal - goldSpent;
-            const silverProfit = silverVal - silverSpent;
-            
-            const formatProfit = (p) => `${p > 0 ? '+' : ''}${Math.round(p).toLocaleString('pl-PL')} PLN`;
-            const getColor = (p) => p > 0 ? 'text-[#0ecb81]' : (p < 0 ? 'text-[#f6465d]' : 'text-white');
-
-            totalProfitGoldElement.innerText = formatProfit(goldProfit);
-            totalProfitGoldElement.className = `text-xs md:text-sm font-extrabold leading-tight ${getColor(goldProfit)}`;
-            
-            totalProfitSilverElement.innerText = formatProfit(silverProfit);
-            totalProfitSilverElement.className = `text-xs md:text-sm font-extrabold leading-tight ${getColor(silverProfit)}`;
-            
-            if (currentWeightUnit === 'oz') {
-                goldAmountDisplay.innerText = `${(goldW / OZ_TO_GRAMS).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} oz Au`;
-                silverAmountDisplay.innerText = `${(silverW / OZ_TO_GRAMS).toLocaleString('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} oz Ag`;
-            } else {
-                goldAmountDisplay.innerText = `${goldW.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} g Au`;
-                silverAmountDisplay.innerText = `${silverW.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} g Ag`;
-            }
-        }
-
-        setInterval(() => {
-            if (--countdown <= 0) { countdown = 5; fetchBinanceData(); }
-            countdownElement.innerText = `${countdown}s`;
-        }, 1000);
-
-        // --- PWA Setup ---
-        const manifest = {
-            "name": "Portfel Inwestycyjny",
-            "short_name": "Portfel",
-            "start_url": ".",
-            "display": "standalone",
-            "background_color": "#0b0e11",
-            "theme_color": "#f3ba2f",
-            "icons": [{
-                "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iI2YzYmEyZiI+PHBhdGggZD0iTTEyIDJMMiAxMmgydjhoMTB2LThoMkwxMiAyeiIvPjwvc3ZnPg==",
-                "sizes": "192x192",
-                "type": "image/svg+xml"
-            }]
-        };
-        const manifestBlob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
-        document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
-
-        const swCode = `
-            const CACHE_NAME = 'portfel-v1';
-            self.addEventListener('install', (e) => {
-                e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll([location.href])));
-            });
-            self.addEventListener('fetch', (e) => {
-                e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
-            });
-        `;
-        const swBlob = new Blob([swCode], {type: 'application/javascript'});
-        const swUrl = URL.createObjectURL(swBlob);
-        
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register(swUrl).then(registration => {
-                    console.log('ServiceWorker registered with scope:', registration.scope);
-                }).catch(error => {
-                    console.log('ServiceWorker registration failed:', error);
-                });
-            });
+            event.target.value = '';
         }
     </script>
 </body>
